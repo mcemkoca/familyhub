@@ -21,6 +21,12 @@ class AppColors {
   static const Color slate = Color(0xFF64748B);
   static const Color slateLight = Color(0xFF94A3B8);
 
+  // MVP tasarım dili — 1. Gün (teal / mercan / güneş)
+  // Mercan: AppColors.coral, güneş: AppColors.warning zaten var.
+  static const Color mvpTeal = Color(0xFF0F766E);
+  static const Color mvpTealDark = Color(0xFF115E59);
+  static const Color mvpTealLight = Color(0xFFCCFBF1);
+
   // Neutral
   static const Color dark = Color(0xFF1F2937);
   static const Color gray = Color(0xFF6B7280);
