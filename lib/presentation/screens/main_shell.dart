@@ -21,6 +21,7 @@ class _MainShellState extends State<MainShell> {
   bool _menuOpen = false;
   StreamSubscription<dynamic>? _incomingCallSub;
 
+  // 1. Gün (MVP): alt gezinmede sadece Hub, Takvim, Aile ve Ayarlar.
   final _tabs = [
     {
       'route': AppRoutes.hub,
@@ -28,20 +29,14 @@ class _MainShellState extends State<MainShell> {
       'label': 'Merkez',
     },
     {
-      'route': AppRoutes.chat,
-      'icon': Icons.chat_bubble_outline,
-      'label': 'Sohbet',
-      'badge': 3,
+      'route': AppRoutes.calendar,
+      'icon': Icons.calendar_month_rounded,
+      'label': 'Takvim',
     },
     {
-      'route': AppRoutes.kitchen,
-      'icon': Icons.restaurant,
-      'label': 'Mutfak',
-    },
-    {
-      'route': AppRoutes.education,
-      'icon': Icons.school_outlined,
-      'label': 'Eğitim',
+      'route': AppRoutes.family,
+      'icon': Icons.group_outlined,
+      'label': 'Aile',
     },
     {
       'route': AppRoutes.settings,
@@ -145,7 +140,7 @@ class _MainShellState extends State<MainShell> {
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF6366F1).withAlpha(isDark ? 25 : 12),
+                color: AppColors.mvpTeal.withAlpha(isDark ? 25 : 12),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
               ),
@@ -169,7 +164,6 @@ class _MainShellState extends State<MainShell> {
                   _buildFabSlot(),
                   _buildNavItem(2),
                   _buildNavItem(3),
-                  _buildNavItem(4),
                 ],
               ),
             ),
@@ -206,13 +200,13 @@ class _MainShellState extends State<MainShell> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: isActive
-                          ? const Color(0xFF6366F1).withAlpha(isDark ? 40 : 20)
+                          ? AppColors.mvpTeal.withAlpha(isDark ? 40 : 20)
                           : Colors.transparent,
                       shape: BoxShape.circle,
                       boxShadow: isActive && isDark
                           ? [
                               BoxShadow(
-                                color: const Color(0xFF6366F1).withAlpha(60),
+                                color: AppColors.mvpTeal.withAlpha(60),
                                 blurRadius: 14,
                               ),
                             ]
@@ -222,7 +216,7 @@ class _MainShellState extends State<MainShell> {
                       icon,
                       size: isActive ? 26 : 24,
                       color: isActive
-                          ? const Color(0xFF6366F1)
+                          ? AppColors.mvpTeal
                           : (isDark
                               ? AppColors.darkTextSecondary
                               : AppColors.slate),
@@ -260,7 +254,7 @@ class _MainShellState extends State<MainShell> {
                   fontSize: isActive ? 12 : 11,
                   fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
                   color: isActive
-                      ? const Color(0xFF6366F1)
+                      ? AppColors.mvpTeal
                       : (isDark
                           ? AppColors.darkTextSecondary
                           : AppColors.slate),
@@ -288,14 +282,14 @@ class _MainShellState extends State<MainShell> {
               height: 68,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF6366F1), Color(0xFF4F46E5)],
+                  colors: [AppColors.mvpTeal, AppColors.mvpTealDark],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF6366F1).withAlpha(80),
+                    color: AppColors.mvpTeal.withAlpha(80),
                     blurRadius: 24,
                     spreadRadius: 2,
                     offset: const Offset(0, 8),

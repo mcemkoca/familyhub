@@ -9,13 +9,12 @@ class HubFABMenu extends StatelessWidget {
   final VoidCallback onClose;
   const HubFABMenu({super.key, required this.isOpen, required this.onClose});
 
+  // 10. Gün (MVP): hızlı menü üç iş + Acil; alt gezinmede zaten Aile var.
   final List<Map<String, dynamic>> _items = const [
-    {'icon': Icons.shopping_cart_outlined, 'label': 'Alışveriş', 'color': AppColors.softMint,  'route': AppRoutes.shopping},
-    {'icon': Icons.account_balance_wallet_outlined, 'label': 'Bütçe',     'color': AppColors.cobalt,   'route': AppRoutes.budget},
-    {'icon': Icons.photo_library_outlined,          'label': 'Galeri',    'color': AppColors.purple,   'route': AppRoutes.gallery},
-    {'icon': Icons.location_on_outlined,            'label': 'Konum',     'color': AppColors.orange,   'route': AppRoutes.location},
-    {'icon': Icons.child_care,                      'label': 'Çocuk',     'color': AppColors.pink,     'route': AppRoutes.childManagement},
-    {'icon': Icons.warning_amber,                   'label': 'Acil',      'color': AppColors.error,    'route': AppRoutes.emergency},
+    {'icon': Icons.calendar_month_rounded, 'label': 'Takvim',   'color': AppColors.mvpTeal, 'route': AppRoutes.calendar},
+    {'icon': Icons.folder_outlined,        'label': 'Evraklar', 'color': AppColors.coral,   'route': AppRoutes.paperwork},
+    {'icon': Icons.mark_email_read_outlined,'label': 'E-posta', 'color': AppColors.cobalt,  'route': AppRoutes.emailInbox},
+    {'icon': Icons.warning_amber,          'label': 'Acil',     'color': AppColors.error,   'route': AppRoutes.emergency},
   ];
 
   Widget _buildRow(BuildContext context, List<Map<String, dynamic>> items, int baseIndex) {
@@ -71,9 +70,6 @@ class HubFABMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!isOpen) return const SizedBox.shrink();
 
-    final row1 = _items.sublist(0, 3);
-    final row2 = _items.sublist(3);
-
     return GestureDetector(
       onTap: onClose,
       child: Container(
@@ -83,14 +79,7 @@ class HubFABMenu extends StatelessWidget {
           children: [
             Positioned(
               bottom: 110,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _buildRow(context, row2, 3),
-                  const SizedBox(height: 14),
-                  _buildRow(context, row1, 0),
-                ],
-              ),
+              child: _buildRow(context, _items, 0),
             ),
           ],
         ),

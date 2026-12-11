@@ -1,0 +1,53 @@
+{
+  "schoolYear": "2026-2027",
+  "checkedAt": "2026-12-10",
+  "sources": [
+    {
+      "community": "flaman",
+      "name": "Vlaamse overheid — Schoolvakanties",
+      "url": "https://www.vlaanderen.be/onderwijs-en-vorming/wat-mag-en-moet-op-school/schoolvakanties-vrije-dagen-en-afwezigheden/schoolvakanties"
+    },
+    {
+      "community": "fransiz",
+      "name": "Fédération Wallonie-Bruxelles — Calendrier scolaire (enseignement.be)",
+      "url": "https://www.enseignement.be/"
+    }
+  ],
+  "notes": [
+    "Tarihler resmi kaynaklardan alındı; uydurma tarih yok.",
+    "Fransız topluluğu yaz tatili bitişi (29 Ağustos 2027, okula dönüş 30 Ağustos 2027) enseignement.be sayfasından doğrudan okunamadı; FWB takvimini aktaran üç bağımsız kaynakta (iTutorOnline, sosmaths.be, belkalender.be) aynı şekilde geçiyor. Kendi okulunun takvimini teyit et.",
+    "Tekil gün olarak listelenmeyen resmi günler: 1 Mayıs 2027 (Flaman, Cumartesi — okul günü değil), 27 Eylül 2026 Fransız Topluluğu Günü (Pazar), 6 Mayıs 2027 Yükseliş (Fransız bahar tatili içinde).",
+    "Paskalya Pazartesisi 29 Mart 2027 Flaman Paskalya tatilinin içindedir, ayrıca tekil gün olarak eklenmedi.",
+    "Bu veriler anaokulu, ilkokul ve ortaokul içindir; yüksekokul/üniversite kendi takvimini belirler."
+  ],
+  "regions": {
+    "flaman": {
+      "label": "Flaman Topluluğu",
+      "holidays": [
+        {"id": "fl-herfst-2026", "nameTr": "Sonbahar Tatili", "nameOriginal": "Herfstvakantie", "start": "2026-11-02", "end": "2026-11-08", "type": "break"},
+        {"id": "fl-wapenstilstand-2026", "nameTr": "Ateşkes Günü", "nameOriginal": "Wapenstilstand", "start": "2026-11-11", "end": "2026-11-11", "type": "single"},
+        {"id": "fl-kerst-2026", "nameTr": "Noel Tatili", "nameOriginal": "Kerstvakantie", "start": "2026-12-21", "end": "2027-01-03", "type": "break"},
+        {"id": "fl-krokus-2027", "nameTr": "Şubat Tatili", "nameOriginal": "Krokusvakantie", "start": "2027-02-08", "end": "2027-02-14", "type": "break"},
+        {"id": "fl-pasen-2027", "nameTr": "Paskalya Tatili", "nameOriginal": "Paasvakantie", "start": "2027-03-29", "end": "2027-04-11", "type": "break"},
+        {"id": "fl-hemelvaart-2027", "nameTr": "Yükseliş", "nameOriginal": "Hemelvaart", "start": "2027-05-06", "end": "2027-05-07", "type": "single"},
+        {"id": "fl-pinksteren-2027", "nameTr": "Pentekost Pazartesisi", "nameOriginal": "Pinkstermaandag", "start": "2027-05-17", "end": "2027-05-17", "type": "single"},
+        {"id": "fl-zomer-2027", "nameTr": "Yaz Tatili", "nameOriginal": "Zomervakantie", "start": "2027-07-01", "end": "2027-08-31", "type": "break"}
+      ]
+    },
+    "fransiz": {
+      "label": "Fransız Topluluğu",
+      "holidays": [
+        {"id": "fr-automne-2026", "nameTr": "Sonbahar Tatili", "nameOriginal": "Vacances d’automne (Toussaint)", "start": "2026-10-19", "end": "2026-11-01", "type": "break"},
+        {"id": "fr-toussaint-2026", "nameTr": "Ölüleri Anma Günü", "nameOriginal": "Fête des morts", "start": "2026-11-02", "end": "2026-11-02", "type": "single"},
+        {"id": "fr-armistice-2026", "nameTr": "Ateşkes Günü", "nameOriginal": "Armistice", "start": "2026-11-11", "end": "2026-11-11", "type": "single"},
+        {"id": "fr-noel-2026", "nameTr": "Noel Tatili", "nameOriginal": "Vacances d’hiver", "start": "2026-12-21", "end": "2027-01-03", "type": "break"},
+        {"id": "fr-mardigras-2027", "nameTr": "Karnaval Salısı", "nameOriginal": "Mardi gras", "start": "2027-02-09", "end": "2027-02-09", "type": "single"},
+        {"id": "fr-detente-2027", "nameTr": "Şubat Tatili", "nameOriginal": "Congé de détente (Carnaval)", "start": "2027-02-22", "end": "2027-03-07", "type": "break"},
+        {"id": "fr-paques-2027", "nameTr": "Paskalya Pazartesisi", "nameOriginal": "Lundi de Pâques", "start": "2027-03-29", "end": "2027-03-29", "type": "single"},
+        {"id": "fr-printemps-2027", "nameTr": "Bahar Tatili", "nameOriginal": "Vacances de printemps", "start": "2027-04-26", "end": "2027-05-09", "type": "break"},
+        {"id": "fr-pentecote-2027", "nameTr": "Pentekost Pazartesisi", "nameOriginal": "Lundi de Pentecôte", "start": "2027-05-17", "end": "2027-05-17", "type": "single"},
+        {"id": "fr-ete-2027", "nameTr": "Yaz Tatili", "nameOriginal": "Vacances d’été", "start": "2027-07-03", "end": "2027-08-29", "type": "break", "note": "Bitiş tarihi enseignement.be sayfasından doğrudan okunamadı; FWB takvimini aktaran üç bağımsız kaynakta 29 Ağustos 2027, okula dönüş 30 Ağustos 2027 olarak geçiyor."}
+      ]
+    }
+  }
+}
