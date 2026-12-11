@@ -21,6 +21,7 @@ class MvpPaperworkScreen extends StatefulWidget {
 
 class _MvpPaperworkScreenState extends State<MvpPaperworkScreen> {
   PaperworkCatalog? _catalog;
+  bool _loadFailed = false;
   List<PaperworkItem> _items = PaperworkStore.items;
 
   @override
@@ -33,9 +34,14 @@ class _MvpPaperworkScreenState extends State<MvpPaperworkScreen> {
     try {
       final catalog = await PaperworkCatalog.load();
       if (!mounted) return;
-      setState(() => _catalog = catalog);
+      setState(() {
+        _catalog = catalog;
+        _loadFailed = false;
+      });
     } catch (_) {
-      // Şablonlar yüklenemezse ekran boş durumla çalışmaya devam eder.
+      // 6. Gün ara kontrol: sonsuz "yükleniyor" yerine hata durumu + tekrar dene.
+      if (!mounted) return;
+      setState(() => _loadFailed = true);
     }
   }
 
@@ -199,7 +205,17 @@ class _MvpPaperworkScreenState extends State<MvpPaperworkScreen> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          if (catalog == null)
+          if (catalog == null && _loadFailed)
+            Card(
+              child: ListTile(
+                leading:
+                    const Icon(Icons.error_outline, color: AppColors.error),
+                title: const Text('Şablonlar yüklenemedi'),
+                subtitle: const Text('Tekrar denemek için dokun.'),
+                onTap: _loadCatalog,
+              ),
+            )
+          else if (catalog == null)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),

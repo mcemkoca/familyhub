@@ -75,6 +75,7 @@ import '../presentation/screens/main_shell.dart';
 import '../presentation/screens/region/region_selection_screen.dart';
 import '../presentation/screens/calendar/mvp_calendar_screen.dart';
 import '../presentation/screens/paperwork/mvp_paperwork_screen.dart';
+import '../presentation/screens/email/mvp_email_inbox_screen.dart';
 import '../config/mvp_config.dart';
 import '../services/region_service.dart';
 import '../presentation/screens/health/family_health_screen.dart';
@@ -161,6 +162,7 @@ class AppRoutes {
   static const String forgotPassword = '/forgot-password';
   static const String regionSelection = '/bolge-secimi';
   static const String paperwork = '/evraklar';
+  static const String emailInbox = '/e-postadan-takvim';
   static const String childLogin = '/child-login';
   static const String childDashboard = '/child-dashboard';
   static const String childManagement = '/child-management';
@@ -208,9 +210,14 @@ String? _authGuard(BuildContext context, GoRouterState state) {
     if (MvpConfig.isHiddenRoute(location)) {
       return AppRoutes.hub;
     }
+    // 6. Gün ara kontrol: bölge seçimi yalnızca yetişkin hesabına sorulur;
+    // çocuk modu bölge ekranına zorlanmaz.
+    final isAdultAccount = AuthService.currentUserId != null;
     final regionChosen =
         RegionService.selectedRegion != null || RegionService.isDismissed;
-    if (!regionChosen && location != AppRoutes.regionSelection) {
+    if (isAdultAccount &&
+        !regionChosen &&
+        location != AppRoutes.regionSelection) {
       return AppRoutes.regionSelection;
     }
   }
@@ -245,6 +252,9 @@ final router = GoRouter(
         // 4.-5. Gün (MVP): belediye evrakları. Eski /documents ekranı
         // gizli kalır; bu ayrı akış 8 şablon + son tarih hatırlatmasıdır.
         GoRoute(path: AppRoutes.paperwork, builder: (context, state) => const MvpPaperworkScreen()),
+        // 7.-9. Gün (MVP): e-postadan takvime — öneri + onay ekranı.
+        // Gmail stub'dır (test e-postaları); eski /calendar-sync gizli kalır.
+        GoRoute(path: AppRoutes.emailInbox, builder: (context, state) => const MvpEmailInboxScreen()),
         GoRoute(path: AppRoutes.shopping, builder: (context, state) => const ShoppingListScreen()),
         GoRoute(path: AppRoutes.budget, builder: (context, state) => const BudgetScreen()),
         GoRoute(path: AppRoutes.family, builder: (context, state) => const FamilyScreen()),

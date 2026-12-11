@@ -4,6 +4,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../../config/constants.dart';
 import '../../../config/mvp_config.dart';
 import '../../../config/routes.dart';
+import '../../../data/email_events.dart';
 import '../../../data/municipal_paperwork.dart';
 import '../../../data/school_holidays.dart';
 import '../../../services/holiday_reminder_service.dart';
@@ -90,11 +91,30 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
         )
         .take(3)
         .toList();
+    // 7.-9. Gün: onaylanmış e-posta etkinlikleri takvimde görünür.
+    final emailEvents = EmailEventStore.approved;
+    final selectedEmailEvents =
+        emailEvents.where((event) => event.isOnDay(selectedDay)).toList();
+    final upcomingEmailEvents = emailEvents
+        .where((event) => !event.date.isBefore(
+              DateTime(DateTime.now().year, DateTime.now().month,
+                  DateTime.now().day),
+            ))
+        .take(3)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Aile Takvimi'),
         actions: [
+          IconButton(
+            tooltip: 'E-postadan takvime',
+            icon: const Icon(Icons.mark_email_read_outlined),
+            onPressed: () async {
+              await context.push(AppRoutes.emailInbox);
+              if (mounted) setState(() {});
+            },
+          ),
           IconButton(
             tooltip: 'Belediye evrakları',
             icon: const Icon(Icons.folder_outlined),
@@ -161,6 +181,29 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
           ),
           const SizedBox(height: 12),
           Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.mark_email_read_outlined,
+                color: AppColors.mvpTeal,
+              ),
+              title: const Text('E-postadan takvime'),
+              subtitle: Text(
+                upcomingEmailEvents.isEmpty
+                    ? 'E-posta önerilerini onayla, takvime girsin.'
+                    : upcomingEmailEvents
+                        .map((event) =>
+                            '${event.title}: ${_dayTitle(event.date)}')
+                        .join('\n'),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await context.push(AppRoutes.emailInbox);
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: TableCalendar(
@@ -178,8 +221,9 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                   defaultBuilder: (context, day, focusedDay) {
                     final holidays = _holidaysOnDay(day);
                     final hasPaperwork = paperworkItems.any(
-                      (item) => item.isOnDay(day),
-                    );
+                          (item) => item.isOnDay(day),
+                        ) ||
+                        emailEvents.any((event) => event.isOnDay(day));
                     if ((holidays.isEmpty && !hasPaperwork) ||
                         day.month != focusedDay.month) {
                       return null;
@@ -327,6 +371,51 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                                 color: AppColors.slate,
                               ),
                             ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (selectedEmailEvents.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Bu gün e-postadan eklenenler',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...selectedEmailEvents.map(
+                      (event) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.event_available_outlined,
+                              size: 18,
+                              color: AppColors.mvpTeal,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(event.title)),
+                            if (event.timeLabel != null)
+                              Text(
+                                event.timeLabel!,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.slate,
+                                ),
+                              ),
                           ],
                         ),
                       ),

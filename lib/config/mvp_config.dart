@@ -99,7 +99,8 @@ abstract final class MvpConfig {
     '/safe-arrival',
     '/ambient-listening',
     '/flashlight',
-    // E-postadan takvime (7.-9. günlerde yeniden açılır)
+    // Eski e-posta senkronu gizli kalır; 7.-9. gün akışı ayrı rotadadır
+    // (/e-postadan-takvim, onay ekranlı öneriler).
     '/calendar-sync',
     // Çocuk yönetimi
     '/child-management',
