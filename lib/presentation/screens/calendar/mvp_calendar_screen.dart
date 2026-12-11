@@ -31,6 +31,8 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
   DateTime _focusedDay = DateTime.now();
   DateTime? _selectedDay;
   SchoolHolidayCalendar? _calendar;
+  bool _loadingHolidays = true;
+  bool _holidaysLoadFailed = false;
   bool _remindersScheduled = false;
 
   @override
@@ -41,13 +43,28 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
   }
 
   Future<void> _loadHolidays() async {
+    if (mounted && (_calendar != null || _holidaysLoadFailed)) {
+      setState(() {
+        _loadingHolidays = true;
+        _holidaysLoadFailed = false;
+      });
+    }
     try {
       final calendar = await SchoolHolidayCalendar.load();
       if (!mounted) return;
-      setState(() => _calendar = calendar);
+      setState(() {
+        _calendar = calendar;
+        _loadingHolidays = false;
+      });
       await _scheduleReminders();
     } catch (_) {
-      // Tatil verisi yüklenemezse takvim boş durumla çalışmaya devam eder.
+      // 10. Gün: sessiz boş durum yerine hata + tekrar dene gösterilir;
+      // evrak ve e-posta kartları yine de çalışmaya devam eder.
+      if (!mounted) return;
+      setState(() {
+        _loadingHolidays = false;
+        _holidaysLoadFailed = true;
+      });
     }
   }
 
@@ -148,11 +165,55 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                 ),
               ),
             )
+          else if (_loadingHolidays)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(child: Text('Okul tatilleri yükleniyor…')),
+                  ],
+                ),
+              ),
+            )
+          else if (_holidaysLoadFailed)
+            Card(
+              child: ListTile(
+                leading: const Icon(
+                  Icons.error_outline,
+                  color: AppColors.error,
+                ),
+                title: const Text('Okul tatilleri yüklenemedi'),
+                subtitle: const Text(
+                  'Tatil blokları şu an gösterilemiyor. '
+                  'Tekrar denemek için dokun.',
+                ),
+                onTap: _loadHolidays,
+              ),
+            )
           else if (nextHoliday != null)
             _NextHolidayCard(
               holiday: nextHoliday,
               daysLeft: _daysUntil(nextHoliday.start),
               isOngoing: nextHoliday.contains(DateTime.now()),
+            )
+          else
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  '2026-2027 için yaklaşan okul tatili kalmadı. '
+                  'Yeni öğretim yılının tarihleri resmi kaynaklarda '
+                  'yayımlanınca eklenecek.',
+                  style: TextStyle(fontSize: 14),
+                ),
+              ),
             ),
           const SizedBox(height: 12),
           Card(
@@ -216,15 +277,18 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                   CalendarFormat.month: 'Ay',
                 },
                 selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-                eventLoader: (day) => _holidaysOnDay(day),
                 calendarBuilders: CalendarBuilders(
                   defaultBuilder: (context, day, focusedDay) {
                     final holidays = _holidaysOnDay(day);
                     final hasPaperwork = paperworkItems.any(
-                          (item) => item.isOnDay(day),
-                        ) ||
-                        emailEvents.any((event) => event.isOnDay(day));
-                    if ((holidays.isEmpty && !hasPaperwork) ||
+                      (item) => item.isOnDay(day),
+                    );
+                    final hasEmailEvent = emailEvents.any(
+                      (event) => event.isOnDay(day),
+                    );
+                    if ((holidays.isEmpty &&
+                            !hasPaperwork &&
+                            !hasEmailEvent) ||
                         day.month != focusedDay.month) {
                       return null;
                     }
@@ -233,12 +297,13 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                     return Container(
                       margin: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
-                        color:
-                            isCustom
-                                ? AppColors.coral.withAlpha(30)
-                                : isBreak
-                                ? AppColors.mvpTealLight
-                                : AppColors.warning.withAlpha(40),
+                        color: holidays.isEmpty
+                            ? null
+                            : isCustom
+                            ? AppColors.coral.withAlpha(30)
+                            : isBreak
+                            ? AppColors.mvpTealLight
+                            : AppColors.warning.withAlpha(40),
                         border:
                             isCustom || hasPaperwork
                                 ? Border.all(
@@ -249,29 +314,32 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       alignment: Alignment.center,
-                      child: Text(
-                        '${day.day}',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w700,
-                          color:
-                              isCustom
-                                  ? AppColors.coral
-                                  : AppColors.mvpTealDark,
-                        ),
-                      ),
-                    );
-                  },
-                  markerBuilder: (context, day, events) {
-                    if (events.isEmpty) return null;
-                    return Positioned(
-                      bottom: 1,
-                      child: Container(
-                        width: 6,
-                        height: 6,
-                        decoration: const BoxDecoration(
-                          color: AppColors.mvpTeal,
-                          shape: BoxShape.circle,
-                        ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            '${day.day}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              color:
+                                  isCustom
+                                      ? AppColors.coral
+                                      : AppColors.mvpTealDark,
+                            ),
+                          ),
+                          if (hasPaperwork || hasEmailEvent)
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                if (hasPaperwork)
+                                  const _DayDot(color: AppColors.coral),
+                                if (hasPaperwork && hasEmailEvent)
+                                  const SizedBox(width: 3),
+                                if (hasEmailEvent)
+                                  const _DayDot(color: AppColors.cobalt),
+                              ],
+                            ),
+                        ],
                       ),
                     );
                   },
@@ -306,125 +374,70 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 8),
+          const _CalendarLegend(),
           const SizedBox(height: 12),
           _DayDetailCard(
             day: selectedDay,
             dayTitle: _dayTitle(selectedDay),
             holidays: dayHolidays,
+            paperwork: selectedPaperwork,
+            emailEvents: selectedEmailEvents,
+            holidaysLoaded: _calendar != null,
             isDark: isDark,
             onAddCustomDay: () async {
               final calendar = _calendar;
-              if (calendar == null) return;
-              final added = await calendar.addCustomClosedDay(selectedDay);
-              if (!mounted) return;
-              setState(() {});
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text(
-                    added
-                        ? 'Okulun ek kapalı günü eklendi.'
-                        : 'Bu gün zaten tatilde.',
+              if (calendar == null) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Tatil verisi yüklenmeden ek gün eklenemez. '
+                      'Yukarıdaki karttan tekrar dene.',
+                    ),
                   ),
-                ),
-              );
+                );
+                return;
+              }
+              try {
+                final added = await calendar.addCustomClosedDay(selectedDay);
+                if (!mounted) return;
+                setState(() {});
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      added
+                          ? 'Okulun ek kapalı günü eklendi.'
+                          : 'Bu gün zaten tatilde.',
+                    ),
+                  ),
+                );
+              } catch (_) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Ek gün kaydedilemedi, tekrar dene.'),
+                  ),
+                );
+              }
             },
             onRemoveCustomDay: (holiday) async {
               final calendar = _calendar;
               if (calendar == null) return;
-              await calendar.removeCustomClosedDay(holiday.id);
+              try {
+                await calendar.removeCustomClosedDay(holiday.id);
+              } catch (_) {
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Ek gün kaldırılamadı, tekrar dene.'),
+                  ),
+                );
+                return;
+              }
               if (!mounted) return;
               setState(() {});
             },
           ),
-          if (selectedPaperwork.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Bu gün son tarihli evraklar',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ...selectedPaperwork.map(
-                      (item) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.description_outlined,
-                              size: 18,
-                              color: AppColors.coral,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(item.titleTr)),
-                            Text(
-                              item.displayStatus.label,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.slate,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-          if (selectedEmailEvents.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Bu gün e-postadan eklenenler',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ...selectedEmailEvents.map(
-                      (event) => Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.event_available_outlined,
-                              size: 18,
-                              color: AppColors.mvpTeal,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(event.title)),
-                            if (event.timeLabel != null)
-                              Text(
-                                event.timeLabel!,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  color: AppColors.slate,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
           const SizedBox(height: 12),
           if (region != null && _calendar != null)
             _RemindersCard(
@@ -434,9 +447,13 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
             ),
           const SizedBox(height: 12),
           const Text(
-            'Kaynak: Vlaanderen.be ve Fédération Wallonie-Bruxelles '
-            '(enseignement.be) — 10 Aralık 2026\u2019da kontrol edildi. '
-            'Kendi okulunun takvimini de kontrol et.',
+            'Tatil kaynağı: Vlaanderen.be ve Fédération '
+            'Wallonie-Bruxelles (enseignement.be) — 10 Aralık 2026\u2019da '
+            'kontrol edildi. Kendi okulunun takvimini de kontrol et.\n'
+            'Belediye evrakları resmi bilgi değildir, belediyenizden '
+            'teyit edin.\n'
+            'E-postanız saklanmaz, sadece tarih önerilir. '
+            'Test e-postaları (Gmail henüz bağlı değil).',
             style: TextStyle(fontSize: 12, color: AppColors.slate),
           ),
         ],
@@ -548,6 +565,9 @@ class _DayDetailCard extends StatelessWidget {
     required this.day,
     required this.dayTitle,
     required this.holidays,
+    required this.paperwork,
+    required this.emailEvents,
+    required this.holidaysLoaded,
     required this.isDark,
     required this.onAddCustomDay,
     required this.onRemoveCustomDay,
@@ -556,6 +576,9 @@ class _DayDetailCard extends StatelessWidget {
   final DateTime day;
   final String dayTitle;
   final List<SchoolHoliday> holidays;
+  final List<PaperworkItem> paperwork;
+  final List<ApprovedEmailEvent> emailEvents;
+  final bool holidaysLoaded;
   final bool isDark;
   final VoidCallback onAddCustomDay;
   final void Function(SchoolHoliday holiday) onRemoveCustomDay;
@@ -583,9 +606,16 @@ class _DayDetailCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            if (holidays.isEmpty)
+            if (holidays.isEmpty &&
+                paperwork.isEmpty &&
+                emailEvents.isEmpty)
               Text(
-                'Bu günde tatil yok.',
+                holidaysLoaded
+                    ? 'Bu günde tatil, evrak son tarihi veya '
+                        'e-postadan eklenen etkinlik yok.'
+                    : 'Bu günde evrak son tarihi veya e-postadan '
+                        'eklenen etkinlik yok. Tatil bilgisi yüklenemediği '
+                        'için tatil durumu bilinmiyor.',
                 style: TextStyle(
                   fontSize: 14,
                   color:
@@ -594,7 +624,7 @@ class _DayDetailCard extends StatelessWidget {
                           : AppColors.slate,
                 ),
               )
-            else
+            else if (holidays.isNotEmpty)
               ...holidays.map(
                 (holiday) => Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -650,6 +680,73 @@ class _DayDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
+            if (paperwork.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Bu gün son tarihli evraklar',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              ...paperwork.map(
+                (item) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.description_outlined,
+                        size: 18,
+                        color: AppColors.coral,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(item.titleTr)),
+                      Text(
+                        item.displayStatus.label,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.slate,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const Text(
+                'Resmi bilgi değildir, belediyenizden teyit edin.',
+                style: TextStyle(fontSize: 12, color: AppColors.slate),
+              ),
+            ],
+            if (emailEvents.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Bu gün e-postadan eklenenler',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 6),
+              ...emailEvents.map(
+                (event) => Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.event_available_outlined,
+                        size: 18,
+                        color: AppColors.cobalt,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(event.title)),
+                      if (event.timeLabel != null)
+                        Text(
+                          event.timeLabel!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: AppColors.slate,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 8),
             if (customHoliday != null)
               TextButton(
@@ -809,6 +906,84 @@ class _RegionCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+
+/// 10. Gün: üç işin takvimdeki renk/işaret anlamları tek yerde.
+class _CalendarLegend extends StatelessWidget {
+  const _CalendarLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Wrap(
+      spacing: 12,
+      runSpacing: 6,
+      children: [
+        _LegendItem(color: AppColors.mvpTealLight, label: 'Okul tatili'),
+        _LegendItem(color: AppColors.warning, label: 'Tek günlük tatil'),
+        _LegendItem(
+          color: AppColors.coral,
+          label: 'Evrak son tarihi / ek kapalı gün',
+          isDot: true,
+        ),
+        _LegendItem(
+          color: AppColors.cobalt,
+          label: 'E-postadan eklenen',
+          isDot: true,
+        ),
+      ],
+    );
+  }
+}
+
+class _LegendItem extends StatelessWidget {
+  const _LegendItem({
+    required this.color,
+    required this.label,
+    this.isDot = false,
+  });
+
+  final Color color;
+  final String label;
+  final bool isDot;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: isDot ? 8 : 14,
+          height: isDot ? 8 : 14,
+          decoration: BoxDecoration(
+            color: color,
+            shape: isDot ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius: isDot ? null : BorderRadius.circular(4),
+          ),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, color: AppColors.slate),
+        ),
+      ],
+    );
+  }
+}
+
+class _DayDot extends StatelessWidget {
+  const _DayDot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 6,
+      height: 6,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

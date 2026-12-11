@@ -27,6 +27,24 @@ class _RegionSelectionScreenState extends State<RegionSelectionScreen> {
     _selected = RegionService.selectedRegion;
   }
 
+  /// 10. Gün: Takvim/Ayarlar'dan push ile gelindiyse geri dönülür
+  /// (geri yığını korunur); ilk açılış yönlendirmesinde Hub'a gidilir.
+  void _leave() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(AppRoutes.hub);
+    }
+  }
+
+  void _showSaveError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Bölge kaydedilemedi, tekrar dene.'),
+      ),
+    );
+  }
+
   Future<void> _saveAndContinue() async {
     final region = _selected;
     if (region == null || _saving) return;
@@ -34,23 +52,36 @@ class _RegionSelectionScreenState extends State<RegionSelectionScreen> {
     try {
       await RegionService.saveRegion(region);
     } catch (_) {
-      // Yerel kayıt başarısız olsa bile kullanıcı uygulamaya girebilsin;
-      // yönlendirme bir sonraki açılışta bölge seçimini yine sorar.
+      // Kayıt başarısızsa sessizce devam etme: kullanıcı seçimin
+      // kaydedilmediğini görsün ve tekrar deneyebilsin.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _showSaveError();
+      return;
     }
     if (!mounted) return;
-    context.go(AppRoutes.hub);
+    _leave();
   }
 
   Future<void> _dismiss() async {
     if (_saving) return;
+    // Zaten seçili bir bölge varsa "Daha sonra" sadece geri dönmektir;
+    // ilk açılış susturma bayrağına dokunulmaz.
+    if (RegionService.selectedRegion != null && context.canPop()) {
+      context.pop();
+      return;
+    }
     setState(() => _saving = true);
     try {
       await RegionService.dismissRegionPrompt();
     } catch (_) {
-      // Kayıt başarısızsa bile devam et.
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _showSaveError();
+      return;
     }
     if (!mounted) return;
-    context.go(AppRoutes.hub);
+    _leave();
   }
 
   @override

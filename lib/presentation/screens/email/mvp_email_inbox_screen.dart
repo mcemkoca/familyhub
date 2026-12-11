@@ -59,19 +59,33 @@ class _MvpEmailInboxScreenState extends State<MvpEmailInboxScreen> {
         .toList();
   }
 
+  void _showSaveError() {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Kaydedilemedi, tekrar dene.'),
+      ),
+    );
+  }
+
   Future<void> _approve(EmailSuggestion suggestion) async {
     final extracted = suggestion.extracted;
     if (extracted.date == null) {
       await _edit(suggestion);
       return;
     }
-    await EmailEventStore.approve(
-      suggestion: suggestion,
-      title: suggestion.title,
-      date: extracted.date!,
-      timeLabel: extracted.timeLabel,
-      place: extracted.place,
-    );
+    try {
+      await EmailEventStore.approve(
+        suggestion: suggestion,
+        title: suggestion.title,
+        date: extracted.date!,
+        timeLabel: extracted.timeLabel,
+        place: extracted.place,
+      );
+    } catch (_) {
+      _showSaveError();
+      return;
+    }
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
@@ -80,7 +94,12 @@ class _MvpEmailInboxScreenState extends State<MvpEmailInboxScreen> {
   }
 
   Future<void> _dismiss(EmailSuggestion suggestion) async {
-    await EmailEventStore.dismiss(suggestion.id);
+    try {
+      await EmailEventStore.dismiss(suggestion.id);
+    } catch (_) {
+      _showSaveError();
+      return;
+    }
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
@@ -162,17 +181,24 @@ class _MvpEmailInboxScreenState extends State<MvpEmailInboxScreen> {
     );
 
     if (confirmed != true || !mounted) return;
-    await EmailEventStore.approve(
-      suggestion: suggestion,
-      title: titleController.text.trim().isEmpty
+    try {
+      await EmailEventStore.approve(
+        suggestion: suggestion,
+        title: titleController.text.trim().isEmpty
           ? suggestion.title
-          : titleController.text.trim(),
-      date: pickedDate,
-      timeLabel:
-          timeController.text.trim().isEmpty ? null : timeController.text.trim(),
-      place:
-          placeController.text.trim().isEmpty ? null : placeController.text.trim(),
-    );
+            : titleController.text.trim(),
+        date: pickedDate,
+        timeLabel: timeController.text.trim().isEmpty
+            ? null
+            : timeController.text.trim(),
+        place: placeController.text.trim().isEmpty
+            ? null
+            : placeController.text.trim(),
+      );
+    } catch (_) {
+      _showSaveError();
+      return;
+    }
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
@@ -301,7 +327,12 @@ class _MvpEmailInboxScreenState extends State<MvpEmailInboxScreen> {
                     tooltip: 'Takvimden kaldır',
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () async {
-                      await EmailEventStore.removeApproved(event.id);
+                      try {
+                        await EmailEventStore.removeApproved(event.id);
+                      } catch (_) {
+                        _showSaveError();
+                        return;
+                      }
                       if (mounted) setState(() {});
                     },
                   ),

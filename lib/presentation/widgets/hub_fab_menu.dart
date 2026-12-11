@@ -9,11 +9,12 @@ class HubFABMenu extends StatelessWidget {
   final VoidCallback onClose;
   const HubFABMenu({super.key, required this.isOpen, required this.onClose});
 
-  // 1. Gün (MVP): hızlı menüde sadece Takvim, Aile ve Acil kalır.
+  // 10. Gün (MVP): hızlı menü üç iş + Acil; alt gezinmede zaten Aile var.
   final List<Map<String, dynamic>> _items = const [
-    {'icon': Icons.calendar_month_rounded, 'label': 'Takvim', 'color': AppColors.mvpTeal, 'route': AppRoutes.calendar},
-    {'icon': Icons.group_outlined,         'label': 'Aile',   'color': AppColors.cobalt,  'route': AppRoutes.family},
-    {'icon': Icons.warning_amber,          'label': 'Acil',   'color': AppColors.error,   'route': AppRoutes.emergency},
+    {'icon': Icons.calendar_month_rounded, 'label': 'Takvim',   'color': AppColors.mvpTeal, 'route': AppRoutes.calendar},
+    {'icon': Icons.folder_outlined,        'label': 'Evraklar', 'color': AppColors.coral,   'route': AppRoutes.paperwork},
+    {'icon': Icons.mark_email_read_outlined,'label': 'E-posta', 'color': AppColors.cobalt,  'route': AppRoutes.emailInbox},
+    {'icon': Icons.warning_amber,          'label': 'Acil',     'color': AppColors.error,   'route': AppRoutes.emergency},
   ];
 
   Widget _buildRow(BuildContext context, List<Map<String, dynamic>> items, int baseIndex) {

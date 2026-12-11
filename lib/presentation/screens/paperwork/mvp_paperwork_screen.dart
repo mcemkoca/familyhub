@@ -76,6 +76,19 @@ class _MvpPaperworkScreenState extends State<MvpPaperworkScreen> {
   }
 
   Future<void> _toggleCompleted(PaperworkItem item) async {
+    try {
+      await _toggleCompletedInner(item);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Evrak güncellenemedi, tekrar dene.'),
+        ),
+      );
+    }
+  }
+
+  Future<void> _toggleCompletedInner(PaperworkItem item) async {
     final completed = item.displayStatus != PaperworkStatus.completed;
     var updated = item.copyWith(
       status: completed
@@ -94,9 +107,16 @@ class _MvpPaperworkScreenState extends State<MvpPaperworkScreen> {
   }
 
   Future<void> _deleteItem(PaperworkItem item) async {
-    await PaperworkReminderService.cancelForItem(item);
-    await PaperworkStore.remove(item.id);
-    _refreshItems();
+    try {
+      await PaperworkReminderService.cancelForItem(item);
+      await PaperworkStore.remove(item.id);
+      _refreshItems();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Evrak kaldırılamadı, tekrar dene.')),
+      );
+    }
   }
 
   @override
@@ -222,6 +242,17 @@ class _MvpPaperworkScreenState extends State<MvpPaperworkScreen> {
                 child: Text('Şablonlar yükleniyor…'),
               ),
             )
+          else if (catalog.templates.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text(
+                  'Şu an gösterilecek evrak şablonu yok. '
+                  'Evrakların ve hatırlatmaların çalışmaya devam eder.',
+                  style: TextStyle(fontSize: 14),
+                ),
+              ),
+            )
           else
             ...catalog.templates.map(
               (template) => Card(
@@ -300,19 +331,33 @@ class _PaperworkDetailScreen extends StatelessWidget {
       lastDate: DateTime(now.year + 5),
     );
     if (picked == null || !context.mounted) return;
-    final item = await PaperworkStore.add(
-      template: template,
-      deadline: picked,
-    );
-    final ids = await PaperworkReminderService.scheduleForItem(item);
-    await PaperworkStore.update(item.copyWith(notificationIds: ids));
-    if (context.mounted) Navigator.of(context).pop(true);
+    try {
+      final item = await PaperworkStore.add(
+        template: template,
+        deadline: picked,
+      );
+      final ids = await PaperworkReminderService.scheduleForItem(item);
+      await PaperworkStore.update(item.copyWith(notificationIds: ids));
+      if (context.mounted) Navigator.of(context).pop(true);
+    } catch (_) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Evrak eklenemedi, tekrar dene.'),
+        ),
+      );
+    }
   }
 
   Future<void> _openLink(BuildContext context, String url) async {
     final uri = Uri.tryParse(url);
     if (uri == null) return;
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
     if (!opened && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Bağlantı açılamadı: $url')),
@@ -414,7 +459,14 @@ class _PaperworkDetailScreen extends StatelessWidget {
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          ...template.officialLinks.map(
+          if (template.officialLinks.isEmpty)
+            const Text(
+              'Bu şablon için doğrulanmış resmi bağlantı yok; '
+              'belediyenizin sayfasından kontrol edin.',
+              style: TextStyle(fontSize: 14),
+            )
+          else
+            ...template.officialLinks.map(
             (link) => Card(
               child: ListTile(
                 leading: const Icon(

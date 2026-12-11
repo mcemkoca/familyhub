@@ -11,6 +11,7 @@ import '../../../core/supabase_client.dart';
 import '../../../repositories/backup_repository.dart';
 import '../../../services/auth_service.dart';
 import '../../../services/hive_service.dart';
+import '../../../services/region_service.dart';
 import '../../providers/app_providers.dart';
 import '../../widgets/settings/profile_card.dart';
 import '../../widgets/settings/premium_card.dart';
@@ -112,6 +113,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            // 10. Gün (MVP): okul bölgesi Ayarlar'dan da değiştirilebilir.
+            SliverToBoxAdapter(
+              child: SettingsSection(
+                title: 'OKUL BÖLGESİ',
+                icon: Icons.school_outlined,
+                children: [
+                  SettingsItem(
+                    icon: Icons.school_outlined,
+                    iconColor: AppColors.mvpTeal,
+                    label: 'Okul Bölgesi',
+                    description:
+                        'Okul tatilleri Flaman / Fransız topluluğuna göre',
+                    showValue:
+                        RegionService.selectedRegion?.label ?? 'Seçilmedi',
+                    onTap: () async {
+                      await context.push(AppRoutes.regionSelection);
+                      if (mounted) setState(() {});
+                    },
+                    isLast: true,
+                  ),
+                ],
+              ),
+            ),
             // Görünüm
             SliverToBoxAdapter(
               child: SettingsSection(
