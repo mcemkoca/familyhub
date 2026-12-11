@@ -74,6 +74,7 @@ import '../presentation/screens/streak/streak_screen.dart';
 import '../presentation/screens/main_shell.dart';
 import '../presentation/screens/region/region_selection_screen.dart';
 import '../presentation/screens/calendar/mvp_calendar_screen.dart';
+import '../presentation/screens/paperwork/mvp_paperwork_screen.dart';
 import '../config/mvp_config.dart';
 import '../services/region_service.dart';
 import '../presentation/screens/health/family_health_screen.dart';
@@ -159,6 +160,7 @@ class AppRoutes {
   static const String sosTemplateEditor = '/sos-template-editor';
   static const String forgotPassword = '/forgot-password';
   static const String regionSelection = '/bolge-secimi';
+  static const String paperwork = '/evraklar';
   static const String childLogin = '/child-login';
   static const String childDashboard = '/child-dashboard';
   static const String childManagement = '/child-management';
@@ -240,6 +242,9 @@ final router = GoRouter(
               ? const MvpCalendarScreen()
               : const CalendarScreen(),
         ),
+        // 4.-5. Gün (MVP): belediye evrakları. Eski /documents ekranı
+        // gizli kalır; bu ayrı akış 8 şablon + son tarih hatırlatmasıdır.
+        GoRoute(path: AppRoutes.paperwork, builder: (context, state) => const MvpPaperworkScreen()),
         GoRoute(path: AppRoutes.shopping, builder: (context, state) => const ShoppingListScreen()),
         GoRoute(path: AppRoutes.budget, builder: (context, state) => const BudgetScreen()),
         GoRoute(path: AppRoutes.family, builder: (context, state) => const FamilyScreen()),

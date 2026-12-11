@@ -1,0 +1,192 @@
+{
+  "checked_at": "2026-12-11",
+  "disclaimer_tr": "Resmi bilgi değildir, belediyenizden teyit edin.",
+  "language": "tr",
+  "reminder_schedule_days_before": [
+    30,
+    7,
+    1
+  ],
+  "statuses": [
+    "bekliyor",
+    "tamamlandi",
+    "suresi_doldu"
+  ],
+  "templates": [
+    {
+      "deadline_tr": "Taşındıktan / geldikten sonra 8 iş günü içinde bildirin. AB vatandaşları için 3 aydan uzun kalışta 3 ay içinde kayıt kuralı da vardır; durumunuza göre belediyenizden sorun.",
+      "documents_note_tr": "Resmi kaynakta yeni gelenler için kesin bir belge listesi bulunamadı; kendi belediyenizin sayfasından kontrol edin.",
+      "documents_tr": [],
+      "flags": [
+        "belge listesi resmi kaynaktan doğrulanamadı"
+      ],
+      "id": "ikamet-kaydi",
+      "official_links": [
+        "https://ibz.be/fr/single-digital-gateway/obligation-denregistrement-et-de-presentation-generalites"
+      ],
+      "title_fr": "Inscription au registre de la population",
+      "title_nl": "Inschrijving bevolkingsregister",
+      "title_tr": "İkamet Kaydı",
+      "verified": true,
+      "what_tr": "Yaşadığınız belediyede ana ikamet adresinizi kaydettirmeniz. Bu kayıtla ulusal kayıt numarası alırsınız; sağlık, banka ve yardımlar bununla yürür. Kayıttan sonra polis evde yaşadığınızı kontrol eder.",
+      "where_tr": "Oturduğunuz belediyenin Nüfus servisi (dienst Bevolking / service Population)"
+    },
+    {
+      "deadline_tr": "Belediye son kullanma tarihinden önce otomatik çağrı kartı gönderir; çağrı gelince başvurun. Çağrı 3 hafta önce gelmediyse kendiniz başvurun. Teslim: 2-3 hafta (Flaman Bölgesi) / yaklaşık 3-4 hafta (Valon Bölgesi). Acil işlemde 1 iş günü.",
+      "documents_note_tr": "",
+      "documents_tr": [
+        "Çağrı kartı (oproepingskaart)",
+        "Mevcut eID",
+        "Belediye fotoğraf çekmiyorsa en fazla 6 aylık pasaport fotoğrafı"
+      ],
+      "flags": [
+        "eID yalnızca Belçika vatandaşlarınındır; oturum kartı (A/B/E/F) yenileme ayrıca doğrulanmalıdır"
+      ],
+      "id": "kimlik-yenileme",
+      "official_links": [
+        "https://www.vlaanderen.be/elektronische-identiteitskaart-eid",
+        "https://www.wallonie.be/fr/demarches/demander-ou-renouveler-sa-carte-didentite-e-id-en-region-wallonne"
+      ],
+      "title_fr": "Renouveler sa carte d'identité (eID)",
+      "title_nl": "Elektronische identiteitskaart vernieuwen",
+      "title_tr": "Kimlik Kartı Yenileme (eID)",
+      "verified": true,
+      "what_tr": "12 yaş üstü Belçika vatandaşlarının elektronik kimlik kartı. 10 yıl geçerli (12-18 yaş için 6 yıl). 15 yaşından itibaren yanınızda taşımak zorunludur.",
+      "where_tr": "Oturduğunuz belediyenin Nüfus / Sivil İşler servisi"
+    },
+    {
+      "deadline_tr": "Göçmenlik Dairesi'nin AB dışı sponsor için karar süresi 9 ay; sürede karar çıkmazsa vize otomatik verilir.",
+      "documents_note_tr": "",
+      "documents_tr": [
+        "D vizesi başvuru formu",
+        "Aile üyelerinin pasaportları",
+        "Sponsorun oturum izni ve pasaport kopyası",
+        "Akrabalık/evlilik belgesi (tasdik/apostil ve gerekirse yeminli tercüme)",
+        "Sağlık raporu",
+        "18 yaş üstü için adli sicil kaydı",
+        "Sağlık sigortası kanıtı",
+        "Sponsorun gelir, konut ve sağlık sigortası kanıtı",
+        "İdari ücret ödemesi kanıtı"
+      ],
+      "flags": [
+        "ücret tutarı, gelir eşiği ve Belçikalı sponsor için karar süreleri resmi kaynaktan doğrulanamadı",
+        "18 Temmuz 2025 kanun değişikliği detayları doğrulanmadı"
+      ],
+      "id": "aile-birlesimi",
+      "official_links": [
+        "https://home-affairs.ec.europa.eu/policies/migration-and-asylum/eu-immigration-portal/family-member-belgium_en",
+        "https://ibz.be/en/single-digital-gateway/proof-of-family-relationship-or-partnership"
+      ],
+      "title_fr": "Regroupement familial",
+      "title_nl": "Gezinshereniging",
+      "title_tr": "Aile Birleşimi",
+      "verified": true,
+      "what_tr": "Belçika'da yasal olarak oturan kişinin aile üyelerinin (eş, kayıtlı partner, reşit olmayan çocuklar, bazı durumlarda ebeveynler) yanına gelip oturum izni alması. Kararı Göçmenlik Dairesi (DVZ) verir.",
+      "where_tr": "Genel kural: aile üyesi kendi ülkesindeki Belçika elçiliği/konsolosluğunda D vizesi için şahsen başvurur. Belçika'ya geldikten sonra 8 iş günü içinde belediyeye kayıt yaptırılır."
+    },
+    {
+      "deadline_tr": "Doğum gününden sonraki 15 gün içinde. Cumartesi, pazar ve resmi tatiller sayılır; yalnızca 15. gün hafta sonu veya tatile denk gelirse süre sonraki iş gününe uzar.",
+      "documents_note_tr": "Yabancı uyruklu ebeveynlerden belediye ek belge isteyebilir.",
+      "documents_tr": [
+        "Hastane veya ebenin verdiği doğum tespit belgesi",
+        "Ebeveyn(ler)in kimlik kartı",
+        "Varsa evlilik cüzdanı veya tanıma belgesi"
+      ],
+      "flags": [],
+      "id": "dogum-bildirimi",
+      "official_links": [
+        "https://be.brussels/nl/identiteit-nationaliteit/geboorte-adoptie-en-voogdij/geboorteaangifte"
+      ],
+      "title_fr": "Déclaration de naissance",
+      "title_nl": "Geboorteaangifte",
+      "title_tr": "Doğum Bildirimi",
+      "verified": true,
+      "what_tr": "Yeni doğan bebeğin resmi olarak bildirilmesi; doğum belgesi düzenlenir, bebek ulusal kayıt numarası alır, çocuk parası ve sağlık fonu işlemleri başlar.",
+      "where_tr": "Bebeğin doğduğu belediyenin Nüfus / Sivil Durum servisi (oturduğunuz belediye değil)"
+    },
+    {
+      "deadline_tr": "2027-2028 Flaman aanmelden: organizatör adım planına göre ilkokul 23 Şub 2027'den, ortaöğretim 1A/1B 23 Mar 2027'den itibaren. Veli sayfasında henüz yayımlanmadı, tekrar kontrol edilecek. Fransız Topluluğu FUI teslimi: 25 Oca-12 Şub 2027 (ikincil özetlerle doğrulandı, inscription.cfwb.be adresinden teyit edilecek).",
+      "documents_note_tr": "Yabancı okul kayıtları için resmi bir belge listesi doğrulanamadı.",
+      "documents_tr": [
+        "Çocuğun rijksregisternummer'ı",
+        "Okul kuralları ve eğitim projesinin veli imzası"
+      ],
+      "flags": [
+        "2027-2028 tarihleri veli sayfasında henüz yayımlanmadı",
+        "FUI tarihleri yalnızca ikincil özetlerle doğrulandı"
+      ],
+      "id": "okul-kaydi",
+      "official_links": [
+        "https://www.vlaanderen.be/onderwijs-en-vorming/inschrijving-en-toelating-in-onderwijs/basis-en-secundair-onderwijs/gewoon-onderwijs"
+      ],
+      "title_fr": "Inscription à l'école",
+      "title_nl": "Inschrijving school",
+      "title_tr": "Okul Kaydı",
+      "verified": true,
+      "what_tr": "Flaman Bölgesi'nde kayıt iki adımdır: önce aanmelden (belirli dönemde çevrimiçi tercih bildirimi), sonra inschrijven (yerleştiğiniz okula gerçek kayıt). Fransız Topluluğu'nda anaokulu/ilkokul doğrudan okul müdürüyle; ortaöğretimin 1. yılı için FUI formu ilk tercih okuluna elden verilir.",
+      "where_tr": "Okulun kendisi / yerel aanmelding sistemi"
+    },
+    {
+      "deadline_tr": "Yeni eve gerçekten taşındıktan sonra 8 iş günü içinde bildirin. Belediye kural olarak 15 gün içinde ikamet kontrolü yapar; ardından eID çipindeki adresi güncelletmek için kart ve PIN ile belediyeye dönülür.",
+      "documents_note_tr": "Kira sözleşmesi gibi ek kanıtlar için resmi bir liste doğrulanamadı; belediyeniz ek belge isteyebilir.",
+      "documents_tr": [
+        "Kimlik belgesi / eID veya oturum kartı",
+        "Rijksregisternummer"
+      ],
+      "flags": [],
+      "id": "adres-degisikligi",
+      "official_links": [
+        "https://ibz.be/nl/single-digital-gateway/registratie-adreswijziging"
+      ],
+      "title_fr": "Changement d'adresse",
+      "title_nl": "Adreswijziging",
+      "title_tr": "Adres Değişikliği",
+      "verified": true,
+      "what_tr": "Belçika içinde yeni ana ikamet adresinizi kaydettirmeniz. Vergi, çocuk parası, okul ve sağlık fonu için temel kayıttır.",
+      "where_tr": "Yeni adresin belediyesi (ayrıldığınız belediye değil). Şahsen nüfus masası, birçok belediyede çevrimiçi masa veya eID ile MijnDossier / Mon Dossier uygulaması."
+    },
+    {
+      "deadline_tr": "2025 gelir yılı (2026 beyanı): kâğıt 30 Haziran 2026; çevrimiçi 15 Temmuz 2026 (19 Temmuz'a uzatıldı); özel gelirli çevrimiçi 16 Ekim 2026. 2027 son tarihleri henüz yayımlanmadı — 2027 baharında Tax-on-web açıldığında duyurulur, uygulamaya 2027 tarihi yazılmaz.",
+      "documents_note_tr": "Resmi bir hazır belge listesi doğrulanamadı; beyan MyMinfin'de büyük ölçüde önceden doldurulmuş gelir.",
+      "documents_tr": [],
+      "flags": [
+        "2027 son tarihleri henüz yayımlanmadı"
+      ],
+      "id": "vergi-beyannamesi",
+      "official_links": [
+        "https://fin.belgium.be",
+        "https://news.belgium.be/nl/node/44658/pdf"
+      ],
+      "title_fr": "Déclaration d'impôts",
+      "title_nl": "Belastingaangifte",
+      "title_tr": "Vergi Beyannamesi",
+      "verified": true,
+      "what_tr": "Bir önceki takvim yılının gelirlerinin yıllık beyanı. FPS Finance birçok kişiye boş form yerine basitleştirilmiş beyan önerisi gönderir; kontrol edilir, düzeltilir veya tam beyan verilir.",
+      "where_tr": "MyMinfin / Tax-on-web (myminfin.be), itsme veya eID ile; veya posta ile kâğıt beyan. İlk kez beyan verecekler: www.mijneersteaangifte.be. Yardım hattı: 02 572 57 57."
+    },
+    {
+      "amounts_note_tr": "Flaman: basisbedrag €184,62/ay, startbedrag €1.269,25 (Eyl 2025 broşürü). Valon: €196,57/ay (0-17 yaş), doğum yardımı €1.395,02 (FAMIWAL, Tem 2026). Brüksel: €164,04-€187,47/ay, ilk çocuk doğum yardımı €1.288,87 (eski Famiris broşürü, güncel olmayabilir).",
+      "deadline_tr": "Startbedrag (doğum yardımı) için hamileliğin 6. ayından itibaren, doğumdan sonraki 5 yıla kadar başvurulur. Aylık basisbedrag doğumdan sonra otomatik ödenir.",
+      "documents_note_tr": "Tutarlar bölgeye ve çocuğun doğum yılına göre değişir; güncel tutar için bölgenizin hesaplayıcısını kullanın.",
+      "documents_tr": [
+        "Beklenen doğum tarihli doktor belgesi (startbedrag için)"
+      ],
+      "flags": [
+        "Valon/Brüksel güncel endeksli tutarlar resmi sayfada doğrulanamadı — hesaplayıcıya yönlendirme yapılır"
+      ],
+      "id": "cocuk-parasi",
+      "official_links": [
+        "https://www.vlaanderen.be/vlaams-groeipakket/fons/vlaams-groeipakket-of-een-toeslag-aanvragen",
+        "https://famiwal.wallonie.be/accedez-aux-themes/calculez-le-montant-de-vos-allocations-familiales/resume-des-montants",
+        "https://famiris.brussels/en/"
+      ],
+      "title_fr": "Allocations familiales",
+      "title_nl": "Groeipakket / Kinderbijslag",
+      "title_tr": "Çocuk Parası",
+      "verified": true,
+      "what_tr": "Çocuk başına aylık destek, ayrıca bir kerelik doğum yardımı ve Flaman Bölgesi'nde yıllık okul bonusu. Sistem tamamen çocuğun yaşadığı bölgeye bağlıdır.",
+      "where_tr": "Flaman Bölgesi: 5 ödeyenden biri (FONS, Infino, KidsLife Vlaanderen, MyFamily, Parentia). Valon Bölgesi: FAMIWAL. Brüksel: Famiris (0800 35 950)."
+    }
+  ],
+  "version": "1.0"
+}

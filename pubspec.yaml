@@ -107,6 +107,7 @@ flutter:
     # Data
     - assets/data/child_development.json
     - assets/data/school_holidays_2026_2027.json
+    - assets/data/municipal_paperwork.json
     - assets/data/meal_planning.json
     - assets/data/household.json
     - assets/data/household_tasks.json

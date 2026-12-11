@@ -4,6 +4,7 @@ import 'package:table_calendar/table_calendar.dart';
 import '../../../config/constants.dart';
 import '../../../config/mvp_config.dart';
 import '../../../config/routes.dart';
+import '../../../data/municipal_paperwork.dart';
 import '../../../data/school_holidays.dart';
 import '../../../services/holiday_reminder_service.dart';
 import '../../../services/region_service.dart';
@@ -16,7 +17,8 @@ import '../../../services/region_service.dart';
 /// Tatiller takvimde kilitli blok olarak ayrı renkte görünür, sıradaki
 /// tatil ve kaç gün kaldığı kartta yazılır, tatil başlamadan 14 ve 3 gün
 /// önce yerel hatırlatma kurulur. Okulun kendi ek kapalı günü tek
-/// dokunuşla eklenebilir. Belediye evrakları 4.-5. günlerde eklenecek.
+/// dokunuşla eklenebilir. 4.-5. gün: belediye evrağı son tarihleri de
+/// takvimde mercan işaretle ve yaklaşan evraklar kartında görünür.
 class MvpCalendarScreen extends StatefulWidget {
   const MvpCalendarScreen({super.key});
 
@@ -79,9 +81,30 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
         region == null || _calendar == null
             ? null
             : _calendar!.nextHoliday(region);
+    final paperworkItems = PaperworkStore.items;
+    final selectedPaperwork =
+        paperworkItems.where((item) => item.isOnDay(selectedDay)).toList();
+    final upcomingPaperwork = paperworkItems
+        .where(
+          (item) => item.displayStatus != PaperworkStatus.completed,
+        )
+        .take(3)
+        .toList();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Aile Takvimi')),
+      appBar: AppBar(
+        title: const Text('Aile Takvimi'),
+        actions: [
+          IconButton(
+            tooltip: 'Belediye evrakları',
+            icon: const Icon(Icons.folder_outlined),
+            onPressed: () async {
+              await context.push(AppRoutes.paperwork);
+              if (mounted) setState(() {});
+            },
+          ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -113,6 +136,31 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
             ),
           const SizedBox(height: 12),
           Card(
+            child: ListTile(
+              leading: const Icon(
+                Icons.folder_outlined,
+                color: AppColors.mvpTeal,
+              ),
+              title: const Text('Belediye evrakları'),
+              subtitle: Text(
+                upcomingPaperwork.isEmpty
+                    ? 'Şablonlardan evrak ekle, son tarih kaçmasın.'
+                    : upcomingPaperwork
+                        .map(
+                          (item) =>
+                              '${item.titleTr}: ${_dayTitle(item.deadline)}',
+                        )
+                        .join('\n'),
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await context.push(AppRoutes.paperwork);
+                if (mounted) setState(() {});
+              },
+            ),
+          ),
+          const SizedBox(height: 12),
+          Card(
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: TableCalendar(
@@ -129,7 +177,11 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                 calendarBuilders: CalendarBuilders(
                   defaultBuilder: (context, day, focusedDay) {
                     final holidays = _holidaysOnDay(day);
-                    if (holidays.isEmpty || day.month != focusedDay.month) {
+                    final hasPaperwork = paperworkItems.any(
+                      (item) => item.isOnDay(day),
+                    );
+                    if ((holidays.isEmpty && !hasPaperwork) ||
+                        day.month != focusedDay.month) {
                       return null;
                     }
                     final isBreak = holidays.any((h) => h.isBreak);
@@ -144,8 +196,11 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
                                 ? AppColors.mvpTealLight
                                 : AppColors.warning.withAlpha(40),
                         border:
-                            isCustom
-                                ? Border.all(color: AppColors.coral)
+                            isCustom || hasPaperwork
+                                ? Border.all(
+                                    color: AppColors.coral,
+                                    width: hasPaperwork ? 2 : 1,
+                                  )
                                 : null,
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -237,6 +292,50 @@ class _MvpCalendarScreenState extends State<MvpCalendarScreen> {
               setState(() {});
             },
           ),
+          if (selectedPaperwork.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Bu gün son tarihli evraklar',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    ...selectedPaperwork.map(
+                      (item) => Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.description_outlined,
+                              size: 18,
+                              color: AppColors.coral,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(item.titleTr)),
+                            Text(
+                              item.displayStatus.label,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: AppColors.slate,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           if (region != null && _calendar != null)
             _RemindersCard(
